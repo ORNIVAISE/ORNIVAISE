@@ -441,7 +441,7 @@ html{scroll-padding-top:80px}
 .site-header{grid-template-columns:1fr auto auto!important}
 }</style>
 
-<style id="shigure-preview-style">.shigure-summary{font-size:14px;line-height:1.6;color:#aeb6c2;margin:14px 0 0}.shigure-preview-section{position:relative;overflow:hidden}
+<style id="shigure-preview-style">.shigure-preview-section{position:relative;overflow:hidden}
 .shigure-preview-section:before{content:"";position:absolute;inset:14% -10% auto;height:70%;background:radial-gradient(circle at 50% 50%,rgba(111,84,160,.12),transparent 62%);pointer-events:none}
 .shigure-preview-wrap{position:relative;border:1px solid rgba(210,218,232,.14);border-radius:20px;background:linear-gradient(145deg,rgba(12,14,19,.96),rgba(7,8,12,.92));box-shadow:0 30px 90px rgba(0,0,0,.34);padding:34px;overflow:hidden}
 .shigure-preview-wrap:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 0 42%,rgba(188,171,224,.045) 50%,transparent 58%)}
@@ -740,7 +740,6 @@ html{scroll-padding-top:80px}
             <input class="shigure-seek" id="shigureSeek" type="range" min="0" max="100" step="0.1" value="0" data-audio-id="audioShigurePreview" data-duration="25" aria-label="Позиция превью HARD HABIT">
           </div>
           <div class="shigure-time"><span id="shigureCurrent">00:00</span><span>00:25</span></div>
-          <p class="shigure-summary" id="hardHabitSummary">Гипнотический грув, тяжёлый бас и вокальные фрагменты. 25 секунд следующего релиза.</p>
           <p class="shigure-status" id="shigureStatus" role="status"></p>
         </div>
       </div>
@@ -1328,7 +1327,6 @@ syncHeroWave();
 
   function lang(){
     const en=document.documentElement.lang==='en';
-    document.getElementById('hardHabitSummary').textContent=en?'A hypnotic groove, heavy bass and vocal fragments. 25 seconds of the next release.':'Гипнотический грув, тяжёлый бас и вокальные фрагменты. 25 секунд следующего релиза.';
     document.querySelector('[data-shigure-label]')?.replaceChildren(document.createTextNode(en?'NEXT RELEASE':'СЛЕДУЮЩИЙ РЕЛИЗ'));
     document.querySelector('[data-shigure-soon]')?.replaceChildren(document.createTextNode(en?'FULL TRACK — SOON':'ПОЛНЫЙ ТРЕК — СКОРО'));
     play.setAttribute('aria-label',audio.paused?(en?'Play HARD HABIT preview':'Включить превью HARD HABIT'):(en?'Pause HARD HABIT preview':'Пауза превью HARD HABIT'));
