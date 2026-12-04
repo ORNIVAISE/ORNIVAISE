@@ -1,6 +1,6 @@
 /* Hero layout and artwork restored from main 42a5349. */
 .hero{position:relative;min-height:720px;padding-top:68px;overflow:hidden;border-bottom:1px solid var(--line)}
-.hero-bg{position:absolute;inset:68px 0 0;background:url('og-image.png') center/cover no-repeat;transform:scale(1.04);animation:breath 16s ease-in-out infinite alternate}
+.hero-bg{position:absolute;inset:68px 0 0;background:url('og-ornivaise-20261204.png') center/cover no-repeat;transform:scale(1.04);animation:breath 16s ease-in-out infinite alternate}
 .hero-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,5,7,.12),rgba(4,5,7,.58) 70%,#050608),radial-gradient(circle at 50% 42%,transparent 0 36%,rgba(4,5,7,.55) 85%)}
 .hero-noise{position:absolute;inset:68px 0 0;opacity:.08;pointer-events:none;background-image:repeating-radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 1px 4px);mix-blend-mode:soft-light}
 .hero-copy{position:relative;z-index:2;text-align:center;padding-top:165px}
@@ -93,7 +93,7 @@
 .hero-bg{
   background-image:
     linear-gradient(to bottom, rgba(0,0,0,.05) 0%, rgba(0,0,0,.03) 58%, rgba(0,0,0,.35) 100%),
-    url("og-image.png") !important;
+    url("og-ornivaise-20261204.png") !important;
   background-size: cover !important;
   background-position: center center !important;
   filter:none !important;
@@ -147,7 +147,7 @@
 .hero-bg{
   position:absolute !important;
   inset:0 !important;
-  background-image:url("og-image.png") !important;
+  background-image:url("og-ornivaise-20261204.png") !important;
   background-size:contain !important;
   background-repeat:no-repeat !important;
   background-position:center center !important;
@@ -185,7 +185,7 @@
 .hero-bg{
   position:absolute !important;
   inset:0 !important;
-  background-image:url("og-image.png") !important;
+  background-image:url("og-ornivaise-20261204.png") !important;
   background-size:cover !important;
   background-position:center center !important;
   transform:translate3d(var(--mx,0),var(--my,0),0) scale(1.015) !important;

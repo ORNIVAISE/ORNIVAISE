@@ -73,7 +73,7 @@ for(let boss=0;boss<3;boss++){
  assert.equal(g.get().missionProgress,'ПРОЙДЕНО ✓');
  assert.ok(g.get().next>2000+2300,'bosses are spaced, never immediately chained');
  assert.equal(g.get().events.length,2,'only start/finish announcements');
- assert.equal(g.get().events[1].msg,'БОСС ПРОЙДЕН // ØN');
+ assert.equal(g.get().events[1].msg,'БОСС ПРОЙДЕН // ON');
 }
 const paused=simulation();paused.start(0);const before=paused.get().clock;
 assert.equal(before,0,'new boss begins at 0');

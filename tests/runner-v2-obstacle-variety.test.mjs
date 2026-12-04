@@ -50,7 +50,7 @@ const kinds=new Set();
 for(let i=0;i<300;i++){game.clear();game.spawn();kinds.add(game.last().form)}
 assert.equal(kinds.size,11,'endgame offers all silhouettes');
 game.force('ridge');game.clear();game.orbs([{x:970,y:160}]);
-assert.equal(game.spawn(),false,'guard newly spawned obstacles near the Ø arc');
+assert.equal(game.spawn(),false,'guard newly spawned obstacles near the O arc');
 game.orbs([]);game.clear();game.spawn();
 assert.equal(game.spawn(),false,'guard space after preceding wide obstacle');
 game.force('saw');game.clear();game.spawn();
