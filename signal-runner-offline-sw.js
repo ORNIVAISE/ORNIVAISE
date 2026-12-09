@@ -23,8 +23,12 @@ self.addEventListener('fetch',event=>{
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),4500);
   try{
-   const response=await verifiedShell(await fetch(request,{signal:controller.signal,cache:'no-cache'}));
-   try{await cache.put(SHELL,response.clone())}catch(e){}
+   const response=await fetch(request,{signal:controller.signal,cache:'no-cache'});
+   // Always honor a real successful online deployment, including a rollback.
+   if(!response.ok&&response.status>=500)throw new Error('server_unavailable');
+   if(response.ok){
+    try{await verifiedShell(response);await cache.put(SHELL,response.clone())}catch(e){}
+   }
    return response;
   }catch(error){
    const cached=await cache.match(SHELL);
