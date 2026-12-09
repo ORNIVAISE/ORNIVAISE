@@ -2347,7 +2347,7 @@ let runnerGravity=1,runnerGravityEvent=false,runnerGravityEnd=0,runnerNextGravit
 let runnerPortalTransition={active:false,t:0,duration:.92,target:1,fromGravity:1,switched:false};
 let runnerBossActive=false,runnerBossType=0,runnerBossEnd=0,runnerNextBoss=0,runnerEventTimer=0,runnerBossPlans=[],runnerBossVictoryTimer=0;
 let runnerPractice=false,runnerPracticeWins=0,runnerOfflineRun=false;
-let runnerOfflineBestMemory=0;
+let runnerOfflineBestMemory=0,runnerOfflineBestLoaded=false;
 const runnerOfflineStart=document.getElementById('runnerOfflineStart');
 let runnerBossClock=0,runnerBossWaveIndex=0,runnerBossWins=0;
 let runnerModifier='none';
@@ -2442,7 +2442,11 @@ function stopRunnerMusic(reset=true){
 }
 
 function getRunnerOfflineBest(){
-  try{return Math.max(runnerOfflineBestMemory,Number(localStorage.getItem('ornivaise-runner-offline-best-v1')||0)||0)}catch(e){return runnerOfflineBestMemory}
+  if(!runnerOfflineBestLoaded){
+    runnerOfflineBestLoaded=true;
+    try{runnerOfflineBestMemory=Math.max(0,Number(localStorage.getItem('ornivaise-runner-offline-best-v1')||0)||0)}catch(e){}
+  }
+  return runnerOfflineBestMemory;
 }
 function setRunnerOfflineBest(value){
   runnerOfflineBestMemory=Math.max(getRunnerOfflineBest(),Math.floor(value));
