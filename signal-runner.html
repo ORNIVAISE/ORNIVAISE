@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050608"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; script-src 'unsafe-inline'; connect-src https://fnomjabadilhfatharve.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; script-src 'unsafe-inline'; connect-src https://fnomjabadilhfatharve.supabase.co; object-src 'none'; worker-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'none'">
 <title>SIGNAL RUNNER V2 — игра ORNIVAISE</title>
 <link rel="canonical" href="https://ornivaise.ru/signal-runner.html"><meta property="og:url" content="https://ornivaise.ru/signal-runner.html">
 <meta name="description" content="SIGNAL RUNNER — бесплатная игра музыкального проекта ORNIVAISE. Тёмные миры, двойной прыжок, ловушки, боссы и таблица рекордов.">
@@ -1080,6 +1080,20 @@ body.runner-page #signalGame .runner-profile-stat strong{font-size:clamp(12px,2.
  body.runner-page.runner-playing #signalGame .runner-boss-mission{display:none}
  body.runner-page.runner-playing #signalGame .runner-guide-panel,body.runner-page.runner-playing #signalGame .runner-store-panel,body.runner-page.runner-playing #signalGame .runner-profile-panel,body.runner-page.runner-playing #signalGame .runner-practice,body.runner-page.runner-playing #signalGame .runner-leaderboard{grid-column:1/-1}
 }
+
+/* Offline mode is deliberately separate from ranked runs. */
+.runner-sync-bar{align-items:center}
+.runner-cloud-retry{border:1px solid #536674;border-radius:4px;background:#0d141a;color:#dce7ee;padding:7px 12px;min-height:36px;font:inherit;cursor:pointer}
+.runner-cloud-retry:disabled{opacity:.55;cursor:wait}
+#runnerOfflineCacheStatus{flex-basis:100%;color:#a7b6c1;font-size:10px;letter-spacing:.02em}
+.runner-start-actions{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;flex-wrap:wrap}
+.runner-start-actions button{white-space:normal}
+#runnerOfflineStart{background:rgba(12,27,34,.94);border-color:#638d9d;color:#d9f3fa}
+#runnerOfflineStart[hidden]{display:none!important}
+#runnerOfflineStart:disabled{opacity:.5}
+#runnerLeaderboardNotice{font-size:11px;color:#b8c5ce;padding:5px 0}
+#runnerOfflineStart:focus-visible,#runnerCloudRetry:focus-visible{outline:2px solid #c9efff;outline-offset:3px}
+@media(max-width:420px){.runner-start-actions{gap:4px}.runner-start-actions button{padding-inline:8px!important;font-size:9px!important;letter-spacing:.02em!important}}
 </style></head><body class="runner-page">
 <header class="runner-page-header">
   <a class="runner-page-brand" href="/">ORNIVAISE <span>SIGNAL RUNNER</span></a>
@@ -1089,7 +1103,7 @@ body.runner-page #signalGame .runner-profile-stat strong{font-size:clamp(12px,2.
   </div>
 </header>
 <main class="runner-page-main" id="game">
- <div class="runner-sync-bar"><span id="runnerSyncStatus" role="status">ОБЛАЧНОЕ СОХРАНЕНИЕ · ПОДКЛЮЧЕНИЕ…</span></div><div class="runner-page-heading"><div><small id="runnerPageKicker">ORNIVAISE / ИГРА</small><h1>SIGNAL RUNNER <span class="runner-v2-mark">V2</span></h1></div><p id="runnerPageDescription">Собирай O, обходи ловушки и переживи встречу с боссом. Пробел или тап — прыжок; повторное нажатие — второй.</p></div>
+ <div class="runner-sync-bar"><span id="runnerSyncStatus" role="status">ОБЛАЧНОЕ СОХРАНЕНИЕ · ПОДКЛЮЧЕНИЕ…</span><button type="button" class="runner-cloud-retry" id="runnerCloudRetry">ПРОВЕРИТЬ СВЯЗЬ</button><span id="runnerOfflineCacheStatus" role="status">Офлайн-забег доступен без сервера. Для рейтинга и магазина нужна связь.</span></div><div class="runner-page-heading"><div><small id="runnerPageKicker">ORNIVAISE / ИГРА</small><h1>SIGNAL RUNNER <span class="runner-v2-mark">V2</span></h1></div><p id="runnerPageDescription">Собирай O, обходи ловушки и переживи встречу с боссом. Пробел или тап — прыжок; повторное нажатие — второй.</p></div>
  
  <noscript><p>Для игры нужно включить JavaScript в браузере.</p></noscript>
  <div class="easter-overlay" id="easterOverlay" aria-hidden="false">
@@ -1100,8 +1114,8 @@ body.runner-page #signalGame .runner-profile-stat strong{font-size:clamp(12px,2.
         <div class="runner-hud">
           <div class="runner-stat"><small>ДИСТАНЦИЯ</small><strong id="runnerDistance">00000</strong></div>
           <div class="runner-stat"><small>СИГНАЛЫ</small><strong id="runnerSignals">00</strong></div>
-          <div class="runner-stat"><small>РЕКОРД</small><strong id="runnerBest">00000</strong></div>
-          <div class="runner-stat"><small>O-CREDITS</small><strong id="runnerCredits">0000</strong></div>
+          <div class="runner-stat"><small id="runnerBestLabel">РЕКОРД</small><strong id="runnerBest">00000</strong></div>
+          <div class="runner-stat"><small id="runnerCreditsLabel">O-CREDITS</small><strong id="runnerCredits">0000</strong></div>
         </div>
         <div class="runner-encounter-rail"><div class="runner-encounter-idle"><strong>СЛЕДИ ЗА СИГНАЛОМ</strong><span>Перед каждой атакой появится предупреждение</span></div>
         <div id="runnerBossBanner" class="runner-boss-banner" data-type="0" role="status" aria-live="off" hidden>
@@ -1129,7 +1143,7 @@ body.runner-page #signalGame .runner-profile-stat strong{font-size:clamp(12px,2.
             <small>ON // ПРОТОКОЛ ЗАПУСКА</small>
             <strong id="runnerOverlayTitle">SIGNAL RUNNER</strong>
             <p id="runnerOverlayText">ПРОБЕЛ / ТАП — ПРЫЖОК</p>
-            <button id="runnerOverlayButton" type="button">НАЧАТЬ ЗАБЕГ</button>
+            <div class="runner-start-actions"><button id="runnerOverlayButton" type="button">ОНЛАЙН-ЗАБЕГ</button><button id="runnerOfflineStart" type="button" aria-label="Начать автономный забег без наград и рейтинга">ОФЛАЙН-ЗАБЕГ</button></div>
           </div>
         </div>
         <div class="runner-controls">
@@ -1257,7 +1271,7 @@ body.runner-page #signalGame .runner-profile-stat strong{font-size:clamp(12px,2.
             <button id="runnerScoreSave" type="submit">СОХРАНИТЬ РЕЗУЛЬТАТ</button>
             <p class="runner-score-status" id="runnerScoreStatus" role="status"></p>
           </form>
-          <div id="runnerLeaderboardBody" class="runner-lb-empty">Загрузка рейтинга…</div>
+          <p id="runnerLeaderboardNotice" role="status" hidden></p><div id="runnerLeaderboardBody" class="runner-lb-empty">Загрузка рейтинга…</div>
         </div>
 
       </div>
@@ -1612,9 +1626,11 @@ function runnerPlayerToken(){
   }
 }
 let runnerCloudRevision=-1;
+let runnerCloudRefresh=null,runnerCloudAvailable=false,runnerCloudLoaded=false;
 function runnerSyncStatus(message,error=false){
  const node=document.getElementById('runnerSyncStatus');
  if(node){node.textContent=message;node.dataset.error=String(error)}
+ runnerCloudAvailable=!error;
 }
 async function runnerFetchWithTimeout(url,options){
  const controller=typeof AbortController==='function'?new AbortController():null;
@@ -1624,6 +1640,8 @@ async function runnerFetchWithTimeout(url,options){
  finally{clearTimeout(timer)}
 }
 async function runnerApi(action,payload={}){
+ if(navigator.onLine===false){runnerSyncStatus('НЕТ ИНТЕРНЕТА · ОФЛАЙН-ЗАБЕГ ДОСТУПЕН',true);throw new Error('offline')}
+
  // Production keeps the existing device token and API contract. Mutations are
  // never automatically replayed: the live server has no request-id deduplication.
  let res;try{res=await runnerFetchWithTimeout(RUNNER_STORE_URL,{
@@ -1631,13 +1649,20 @@ async function runnerApi(action,payload={}){
   body:JSON.stringify({action,token:runnerPlayerToken(),...payload})
  });}catch(error){runnerSyncStatus(document.documentElement.lang==='en'?'OFFLINE · RETRY WHEN CONNECTED':'НЕТ СВЯЗИ · ПОВТОРИ ПОСЛЕ ПОДКЛЮЧЕНИЯ',true);throw error}
  let data={};try{data=await res.json()}catch(e){}
- if(!res.ok){runnerSyncStatus(document.documentElement.lang==='en'?'CONNECTION ERROR':'ОШИБКА СОЕДИНЕНИЯ',true);throw new Error(data?.error||('runner api '+res.status))}
+ if(!res.ok){
+  if(res.status>=500||res.status===408||res.status===429)runnerSyncStatus('ОБЛАКО ВРЕМЕННО НЕДОСТУПНО · ОФЛАЙН-ЗАБЕГ ДОСТУПЕН',true);
+  else if(res.status===401||res.status===403)runnerSyncStatus('ОШИБКА ДОСТУПА К ОБЛАКУ · ОФЛАЙН-ЗАБЕГ ДОСТУПЕН',true);
+  throw new Error(data?.error||('runner api '+res.status))
+ }
+ if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length===0){runnerSyncStatus('НЕКОРРЕКТНЫЙ ОТВЕТ ОБЛАКА · ОФЛАЙН-ЗАБЕГ ДОСТУПЕН',true);throw new Error('invalid_response')}
+
  runnerSyncStatus(document.documentElement.lang==='en'?'CLOUD SAVE · CONNECTED':'ОБЛАЧНОЕ СОХРАНЕНИЕ · ПОДКЛЮЧЕНО');
  return data;
 }
 // Obsolete state reads must never roll back a just-confirmed server purchase or equip.
 let runnerStoreMutationVersion=0,runnerStoreFetchVersion=0;
 function applyRunnerStoreMutation(data){
+  runnerCloudLoaded=true;
   runnerStoreMutationVersion++;
   applyRunnerStoreState(data);
 }
@@ -1676,8 +1701,8 @@ function applyRunnerStoreState(data){
 }
 function updateRunnerCredits(){
   const value=String(Math.max(0,Math.floor(runnerStoreState.credits||0))).padStart(4,'0');
-  if(runnerCredits)runnerCredits.textContent=value;
-  if(runnerStoreBalance)runnerStoreBalance.textContent=value;
+  if(runnerCredits)runnerCredits.textContent=runnerPractice?'—':(runnerCloudLoaded?value:'—');
+  if(runnerStoreBalance)runnerStoreBalance.textContent=runnerCloudLoaded?value:'—';
 }
 function runnerCategorySelection(category){
   if(category==='avatar')return runnerStoreState.selected_avatar;
@@ -1974,11 +1999,11 @@ function renderRunnerProfile(){
   if(!runnerAchievements)return;
   const lang=document.documentElement.lang==='en'?'en':'ru';
   const profile=runnerStoreState.profile||{};
-  runnerProfileName.textContent=profile.display_name||gameText('unknownPlayer');
-  runnerProfileRuns.textContent=String(profile.runs_count||0).padStart(3,'0');
-  runnerProfileBest.textContent=padRunner(profile.best_distance||0);
-  runnerProfileSignals.textContent=String(profile.total_signals||0).padStart(4,'0');
-  runnerProfileDistance.textContent=String(profile.total_distance||0).padStart(5,'0');
+  runnerProfileName.textContent=runnerCloudLoaded?(profile.display_name||gameText('unknownPlayer')):'ПРОФИЛЬ НЕ ЗАГРУЖЕН';
+  runnerProfileRuns.textContent=runnerCloudLoaded?String(profile.runs_count||0).padStart(3,'0'):'—';
+  runnerProfileBest.textContent=runnerCloudLoaded?padRunner(profile.best_distance||0):'—';
+  runnerProfileSignals.textContent=runnerCloudLoaded?String(profile.total_signals||0).padStart(4,'0'):'—';
+  runnerProfileDistance.textContent=runnerCloudLoaded?String(profile.total_distance||0).padStart(5,'0'):'—';
   if(runnerDeviceCount)runnerDeviceCount.textContent=String(Math.max(1,runnerStoreState.linked_devices||1));
 
   if(runnerProfilePanel){
@@ -2130,11 +2155,12 @@ async function loadRunnerStoreState(){
   try{
     const data=await runnerApi('state');
     if(requestId!==runnerStoreFetchVersion||observedMutation!==runnerStoreMutationVersion)return;
+    runnerCloudLoaded=true;
     applyRunnerStoreState(data);
     if(runnerStoreStatus)runnerStoreStatus.textContent='';
   }catch(e){
     if(requestId!==runnerStoreFetchVersion||observedMutation!==runnerStoreMutationVersion)return;
-    if(runnerStoreStatus)runnerStoreStatus.textContent=gameText('storeError');
+    if(runnerStoreStatus)runnerStoreStatus.textContent='Облако недоступно. '+(runnerCloudLoaded?'Показаны последние полученные данные.':'Профиль пока не загружен.');
   }
 }
 let runnerStoreTransactionPending=false;
@@ -2219,19 +2245,28 @@ function renderRunnerLeaderboard(rows=runnerLeaderboardRows){
   });
   runnerLeaderboardBody.replaceChildren(frag);
 }
+let runnerLeaderboardRequest=0;
 async function loadRunnerLeaderboard(){
   if(!runnerLeaderboardBody)return;
+  const request=++runnerLeaderboardRequest;
+  const notice=document.getElementById('runnerLeaderboardNotice');
+  if(notice)notice.hidden=true;
   runnerLeaderboardBody.className='runner-lb-empty';
   runnerLeaderboardBody.textContent=gameText('loadingBoard');
   try{
     const endpoint=RUNNER_SUPABASE_URL+'/rest/v1/runner_scores?select=player_name,distance,signals,run_id,created_at&order=distance.desc,signals.desc,created_at.asc&limit=60';
+    if(navigator.onLine===false)throw new Error('offline');
     const res=await runnerFetchWithTimeout(endpoint,{headers:{apikey:RUNNER_SUPABASE_KEY}});
     if(!res.ok)throw new Error('leaderboard '+res.status);
     const data=await res.json();
+    if(!Array.isArray(data))throw new Error('invalid_leaderboard');
+    if(request!==runnerLeaderboardRequest)return;
     renderRunnerLeaderboard(data);
   }catch(e){
-    runnerLeaderboardBody.className='runner-lb-empty';
-    runnerLeaderboardBody.textContent=gameText('emptyBoard');
+    if(request!==runnerLeaderboardRequest)return;
+    if(runnerLeaderboardRows.length)renderRunnerLeaderboard();
+    else{runnerLeaderboardBody.className='runner-lb-empty';runnerLeaderboardBody.textContent='Рейтинг временно недоступен.'}
+    if(notice){notice.hidden=false;notice.textContent=runnerLeaderboardRows.length?'Нет связи. Показан последний полученный рейтинг.':'Проверь связь, чтобы загрузить рейтинг.'}
   }
 }
 function showRunnerScoreForm(){
@@ -2248,7 +2283,8 @@ function hideRunnerScoreForm(){
   if(runnerScoreStatus)runnerScoreStatus.textContent='';
 }
 async function saveRunnerScore(){
-  if(runnerScorePending)return;
+  // Local runs never have a server-issued ID and cannot be submitted.
+  if(runnerScorePending||runnerPractice||runnerOfflineRun||!runnerGameOver)return;
   const name=(runnerNameInput?.value||'').trim().slice(0,20);
   if(!name){
     if(runnerScoreStatus)runnerScoreStatus.textContent=gameText('nameError');
@@ -2264,6 +2300,7 @@ async function saveRunnerScore(){
   const scoreSession=runnerSessionGeneration;
   runnerScoreSave.disabled=true;
   if(runnerOverlayButton)runnerOverlayButton.disabled=true;
+  if(runnerOfflineStart)runnerOfflineStart.disabled=true;
   if(runnerScoreStatus)runnerScoreStatus.textContent=gameText('connecting');
   try{
     const data=await runnerApi('finish_run',{
@@ -2290,11 +2327,12 @@ async function saveRunnerScore(){
     if(runnerScoreStatus)runnerScoreStatus.textContent=status;
     await loadRunnerLeaderboard();
   }catch(e){
-    if(scoreSession===runnerSessionGeneration&&runnerScoreStatus)runnerScoreStatus.textContent=gameText('saveError');
+    if(scoreSession===runnerSessionGeneration&&runnerScoreStatus)runnerScoreStatus.textContent=!runnerCloudAvailable?'Нет связи с облаком. Не закрывай страницу: можно повторить сохранение после подключения.':runnerServerError(e,'saveError');
   }finally{
     runnerScorePending=false;
     if(runnerScoreSave)runnerScoreSave.disabled=false;
     if(runnerOverlayButton&&!runnerStartPending)runnerOverlayButton.disabled=false;
+    if(runnerOfflineStart&&!runnerStartPending)runnerOfflineStart.disabled=false;
   }
 }
 
@@ -2308,7 +2346,9 @@ let runnerObstacles=[],runnerOrbs=[],runnerDust=[],runnerStars=[],runnerSecret=f
 let runnerGravity=1,runnerGravityEvent=false,runnerGravityEnd=0,runnerNextGravity=0,runnerPortalFx=0;
 let runnerPortalTransition={active:false,t:0,duration:.92,target:1,fromGravity:1,switched:false};
 let runnerBossActive=false,runnerBossType=0,runnerBossEnd=0,runnerNextBoss=0,runnerEventTimer=0,runnerBossPlans=[],runnerBossVictoryTimer=0;
-let runnerPractice=false,runnerPracticeWins=0;
+let runnerPractice=false,runnerPracticeWins=0,runnerOfflineRun=false;
+let runnerOfflineBestMemory=0;
+const runnerOfflineStart=document.getElementById('runnerOfflineStart');
 let runnerBossClock=0,runnerBossWaveIndex=0,runnerBossWins=0;
 let runnerModifier='none';
 let runnerGhostBest=[],runnerGhostCurrent=[];
@@ -2401,6 +2441,13 @@ function stopRunnerMusic(reset=true){
   if(reset)runnerMusic.currentTime=0;
 }
 
+function getRunnerOfflineBest(){
+  try{return Math.max(runnerOfflineBestMemory,Number(localStorage.getItem('ornivaise-runner-offline-best-v1')||0)||0)}catch(e){return runnerOfflineBestMemory}
+}
+function setRunnerOfflineBest(value){
+  runnerOfflineBestMemory=Math.max(getRunnerOfflineBest(),Math.floor(value));
+  try{localStorage.setItem('ornivaise-runner-offline-best-v1',String(runnerOfflineBestMemory));return true}catch(e){return false}
+}
 function getRunnerBest(){
   try{return Number(localStorage.getItem('ornivaise-runner-best')||0)||0}catch(e){return 0}
 }
@@ -2512,6 +2559,7 @@ function showRunnerOverlay(title,textValue,buttonText){
   runnerOverlay.inert=false;runnerOverlay.setAttribute?.('aria-hidden','false');
   runnerOverlay.parentElement?.classList.add('overlay-visible');
   if(runnerOverlayButton)runnerOverlayButton.tabIndex=0;
+  if(runnerOfflineStart){runnerOfflineStart.hidden=runnerPaused;runnerOfflineStart.disabled=runnerStartPending||runnerScorePending;runnerOfflineStart.textContent=runnerOfflineRun&&runnerGameOver?'ЕЩЁ РАЗ ОФЛАЙН':'ОФЛАЙН-ЗАБЕГ'}
 }
 function hideRunnerOverlay(){if(runnerOverlay){runnerOverlay.classList.remove('visible');runnerOverlay.inert=true;runnerOverlay.setAttribute?.('aria-hidden','true');runnerOverlay.parentElement?.classList.remove('overlay-visible');if(runnerOverlayButton)runnerOverlayButton.tabIndex=-1}}
 function updateRunnerHud(){
@@ -2519,7 +2567,11 @@ function updateRunnerHud(){
   document.body?.classList.toggle('runner-playing',runnerRunning);
   if(runnerDistance)runnerDistance.textContent=padRunner(runnerDistanceValue);
   if(runnerSignals)runnerSignals.textContent=padRunner(runnerSignalCount,2);
-  if(runnerBest)runnerBest.textContent=padRunner(typeof runnerPractice!=='undefined'&&runnerPractice?getRunnerBest():Math.max(getRunnerBest(),runnerDistanceValue));
+  const bestLabel=document.getElementById('runnerBestLabel'),bestText=runnerOfflineRun?'ОФЛАЙН-РЕКОРД':'РЕКОРД';
+  if(bestLabel&&bestLabel.textContent!==bestText)bestLabel.textContent=bestText;
+  const creditLabel=document.getElementById('runnerCreditsLabel'),creditText=runnerPractice?'БЕЗ НАГРАД':'O-CREDITS';
+  if(creditLabel&&creditLabel.textContent!==creditText)creditLabel.textContent=creditText;
+  if(runnerBest)runnerBest.textContent=padRunner(runnerOfflineRun?Math.max(getRunnerOfflineBest(),runnerDistanceValue):runnerPractice?getRunnerBest():Math.max(getRunnerBest(),runnerDistanceValue));
   updateRunnerCredits();
 }
 function resetRunner(){
@@ -2540,7 +2592,7 @@ function resetRunner(){
   runnerBossClock=0;runnerBossWaveIndex=0;runnerBossWins=0;runnerBossVictoryTimer=0;
   updateRunnerBossMission();
   runnerModifier='none';runnerRecordCelebrated=false;
-  runnerGhostCurrent=[];loadRunnerGhost();
+  runnerGhostCurrent=[];if(runnerPractice)runnerGhostBest=[];else loadRunnerGhost();
   runnerJumpsUsed=0;runnerJumpBuffer=0;runnerJumpPulse=0;runnerLandingPulse=0;
   runnerCoinChain=0;runnerCoinChainTimer=0;runnerCoinFlash=0;runnerCoinEffects.length=0;
   signalZoneBadge?.classList.remove('visible');
@@ -2556,11 +2608,12 @@ function openRunner(){
   signalRunner.classList.add('open');
   signalRunner.setAttribute('aria-hidden','false');
   document.getElementById('easterTitle').textContent=gameText('runnerTitle');
+  runnerPractice=false;runnerOfflineRun=false;
   resetRunner();
   setRunnerGuideVisibility(false);
   loadRunnerLeaderboard();
   if(Date.now()-runnerGatewaySyncedAt>15000)loadRunnerStoreState();
-  showRunnerOverlay(gameText('runnerTitle'),gameText('jumpHint'),gameText('startRun'));
+  showRunnerOverlay(gameText('runnerTitle'),gameText('jumpHint'),'ОНЛАЙН-ЗАБЕГ');
   setTimeout(()=>runnerCanvas?.focus({preventScroll:true}),0);
 }
 function closeRunner(){
@@ -2665,16 +2718,20 @@ function performRunnerJump(){
 function runnerJumpAction(){
   if(!signalRunner?.classList.contains('open'))return;
   if(!runnerRunning){
-    if(runnerGameOver)startRunner();
+    if(runnerGameOver)startRunner(false,runnerOfflineRun);
     return;
   }
   if(runnerPortalTransition.active||runnerPaused)return;
   if(!performRunnerJump()&&runnerJumpsUsed>=RUNNER_MAX_JUMPS)runnerJumpBuffer=RUNNER_JUMP_BUFFER;
 }
-async function startRunner(practice=false){
+async function startRunner(practice=false,offline=false){
   // Prevent duplicate start_run requests and ignore late responses after close/reopen.
   if(runnerStartPending||runnerScorePending||!signalRunner?.classList.contains('open'))return;
-  runnerPractice=practice===true;
+  if(runnerGameOver&&!runnerPractice&&runnerCurrentRunId&&runnerCurrentRunId!==runnerLastSavedRunId&&runnerScoreForm?.classList.contains('visible')){
+    if(!window.confirm('Результат ещё не сохранён. Начать новый забег и отказаться от него?'))return;
+  }
+  runnerOfflineRun=offline===true;
+  runnerPractice=practice===true||runnerOfflineRun;
   resetRunner();
   const session=runnerSessionGeneration;
   runnerStartPending=true;
@@ -2685,23 +2742,25 @@ async function startRunner(practice=false){
     runnerOverlayButton.disabled=true;
     runnerOverlayButton.textContent=gameText('connecting');
   }
+  if(runnerOfflineStart)runnerOfflineStart.disabled=true;
   try{
-    const data=runnerPractice?{run_id:newRunnerRunId()}:await runnerApi('start_run');
+    const data=runnerPractice?null:await runnerApi('start_run');
     if(session!==runnerSessionGeneration||!signalRunner?.classList.contains('open'))return;
     const runId=String(data?.run_id||'');
-    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(runId))throw new Error('invalid_run');
-    runnerCurrentRunId=runId;
+    if(!runnerPractice&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(runId))throw new Error('invalid_run');
+    runnerCurrentRunId=runnerPractice?'':runId;
   }catch(e){
     if(session!==runnerSessionGeneration)return;
     runnerCurrentRunId='';
     runnerRunning=false;
     updateRunnerPauseButton();
-    showRunnerOverlay(gameText('runnerTitle'),gameText('startConnectionError'),gameText('retryStart'));
+    showRunnerOverlay(gameText('runnerTitle'),'Онлайн-забег недоступен. Повтори подключение или выбери офлайн-забег без наград.','ПОВТОРИТЬ ОНЛАЙН');
     return;
   }finally{
     if(session===runnerSessionGeneration){
       runnerStartPending=false;
       if(runnerOverlayButton)runnerOverlayButton.disabled=false;
+      if(runnerOfflineStart)runnerOfflineStart.disabled=false;
     }
   }
   if(session!==runnerSessionGeneration||!signalRunner?.classList.contains('open'))return;
@@ -3313,14 +3372,17 @@ function gameOverRunner(){
   runnerSfx('lose');
   cancelAnimationFrame(runnerRaf);runnerRaf=0;
   if(!getRunnerMusicMuted())fadeRunnerMusic(.11,320,false);
-  if(typeof runnerPractice!=='undefined'&&runnerPractice){hideRunnerScoreForm();showRunnerOverlay('ТРЕНИРОВКА ЗАВЕРШЕНА','Попробуй ещё раз. Тренировка не меняет кредиты и рекорды.','ОБЫЧНЫЙ ЗАБЕГ');return}
+  if(runnerOfflineRun){
+    const stored=setRunnerOfflineBest(runnerDistanceValue);
+    runnerCurrentRunId='';hideRunnerScoreForm();updateRunnerHud();
+    showRunnerOverlay('ОФЛАЙН-ЗАБЕГ ЗАВЕРШЁН','Дистанция '+padRunner(runnerDistanceValue)+' · сигналы '+padRunner(runnerSignalCount,2)+' · '+(stored?'локальный рекорд '+padRunner(getRunnerOfflineBest()):'рекорд только до закрытия страницы')+'. Без наград и рейтинга.','ОНЛАЙН-ЗАБЕГ');
+    return
+  }
+  if(runnerPractice){runnerCurrentRunId='';hideRunnerScoreForm();updateRunnerHud();showRunnerOverlay('ТРЕНИРОВКА ЗАВЕРШЕНА','Попробуй ещё раз. Тренировка не меняет кредиты и рекорды.','ОНЛАЙН-ЗАБЕГ');return}
   const previousBest=getRunnerBest();
   const best=Math.max(previousBest,runnerDistanceValue);
   if(runnerDistanceValue>previousBest){saveRunnerGhost();runnerGhostBest=runnerGhostCurrent.slice()}
   setRunnerBest(best);updateRunnerHud();
-  if(typeof runnerPractice!=='undefined'&&runnerPractice){
-    hideRunnerScoreForm();showRunnerOverlay('ТРЕНИРОВКА ЗАВЕРШЕНА','Попробуй ещё раз. Тренировка не меняет кредиты и рекорды.','ОБЫЧНЫЙ ЗАБЕГ');return;
-  }
   showRunnerScoreForm();
   showRunnerOverlay(gameText('lost'),`${gameText('distance')} // ${padRunner(runnerDistanceValue)} · ${gameText('signals')} // ${padRunner(runnerSignalCount,2)}`,gameText('reconnect'));
 }
@@ -3453,13 +3515,14 @@ function updateRunner(dt){
     }
     return o.x+o.r>-30;
   });
-  if(!runnerRecordCelebrated&&getRunnerBest()>0&&runnerDistanceValue>getRunnerBest()){
+  const previousRecord=runnerOfflineRun?getRunnerOfflineBest():runnerPractice?0:getRunnerBest();
+  if(!runnerRecordCelebrated&&previousRecord>0&&runnerDistanceValue>previousRecord){
     runnerRecordCelebrated=true;runnerSfx('record');
     announceRunnerEvent(document.documentElement.lang==='en'?'NEW PERSONAL RECORD':'НОВЫЙ ЛИЧНЫЙ РЕКОРД',1.8);
   }
   const ghostIndex=Math.floor(runnerDistanceValue/25);
   if(!runnerPortalTransition.active&&runnerGhostCurrent.length<=ghostIndex)runnerGhostCurrent.push({y:Math.round(runnerPlayer.y),g:runnerGravity});
-  if(typeof runnerPractice!=='undefined'&&runnerPractice&&runnerBossWins>runnerPracticeWins&&!runnerBossActive){
+  if(runnerPractice&&!runnerOfflineRun&&runnerBossWins>runnerPracticeWins&&!runnerBossActive){
     runnerRunning=false;runnerPractice=false;updateRunnerPauseButton();runnerMusic?.pause();
     hideRunnerScoreForm();showRunnerOverlay('БОСС ПРОЙДЕН','Три волны позади. Выбери следующего босса или начни обычный забег.','ОБЫЧНЫЙ ЗАБЕГ');
   }
@@ -5372,6 +5435,7 @@ document.getElementById('runnerPracticeStart')?.addEventListener('click',async()
  }finally{button.disabled=false}
 });
 runnerOverlayButton?.addEventListener('click',()=>runnerPaused?resumeRunner():startRunner());
+runnerOfflineStart?.addEventListener('click',()=>startRunner(false,true));
 signalRunnerStart?.addEventListener('click',openRunner);
 runnerBack?.addEventListener('click',()=>pauseRunner());
 runnerStoreToggle?.addEventListener('click',toggleRunnerStore);
@@ -5422,13 +5486,24 @@ updateRunnerHud();
 syncRunnerSoundButton();
 updateRunnerPauseButton();
 drawRunner();
+function refreshRunnerCloud(){
+ if(runnerCloudRefresh)return runnerCloudRefresh;
+ const button=document.getElementById('runnerCloudRetry');
+ if(button)button.disabled=true;
+ if(navigator.onLine===false)runnerSyncStatus('НЕТ ИНТЕРНЕТА · ОФЛАЙН-ЗАБЕГ ДОСТУПЕН',true);
+ else{const node=document.getElementById('runnerSyncStatus');if(node)node.textContent='ПРОВЕРКА ОБЛАКА…'}
+ runnerCloudRefresh=Promise.allSettled([loadRunnerStoreState(),loadRunnerLeaderboard()]).finally(()=>{runnerCloudRefresh=null;if(button)button.disabled=false});
+ return runnerCloudRefresh;
+}
+document.getElementById('runnerCloudRetry')?.addEventListener('click',refreshRunnerCloud);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&runnerRunning)pauseRunner();
- if(!document.hidden){loadRunnerStoreState();loadRunnerLeaderboard()}
+ if(!document.hidden&&navigator.onLine!==false)refreshRunnerCloud();
 });
 window.addEventListener('blur',()=>{if(runnerRunning)pauseRunner()});
-window.addEventListener('online',()=>{loadRunnerStoreState();loadRunnerLeaderboard()});
-window.addEventListener('offline',()=>{pauseRunner();runnerSyncStatus('НЕТ СВЯЗИ · РЕЗУЛЬТАТ МОЖНО СОХРАНИТЬ ПОСЛЕ ПОДКЛЮЧЕНИЯ',true)});
+window.addEventListener('online',()=>{refreshRunnerCloud()});
+window.addEventListener('offline',()=>{if(!runnerPractice)pauseRunner();runnerSyncStatus('НЕТ ИНТЕРНЕТА · ОФЛАЙН-ЗАБЕГ ДОСТУПЕН',true)});
+
 initializeRunnerGateway();
 
 function openEaster(){
@@ -5490,12 +5565,14 @@ window.refreshGameLanguage=()=>{
   if(signalRunner?.classList.contains('open')){
     if(title)title.textContent=gameText('runnerTitle');
     if(runnerOverlay?.classList.contains('visible')){
-      if(runnerGameOver){
+      if(runnerGameOver&&runnerPractice){
+        // Keep the explicit local result and its no-rewards message.
+      }else if(runnerGameOver){
         showRunnerOverlay(gameText('lost'),`${gameText('distance')} // ${padRunner(runnerDistanceValue)} · ${gameText('signals')} // ${padRunner(runnerSignalCount,2)}`,gameText('reconnect'));
       }else if(runnerPaused){
         showRunnerOverlay(gameText('paused'),gameText('pauseHint'),gameText('resumeRun'));
       }else{
-        showRunnerOverlay(gameText('runnerTitle'),gameText('jumpHint'),gameText('startRun'));
+        showRunnerOverlay(gameText('runnerTitle'),gameText('jumpHint'),'ОНЛАЙН-ЗАБЕГ');
       }
     }
     drawRunner();
@@ -5541,5 +5618,15 @@ document.querySelectorAll('[data-runner-lang]').forEach(button=>button.addEventL
 window.addEventListener('pagehide',()=>{pauseRunner();runnerMusic?.pause()});
 let runnerPageLanguage='ru';try{runnerPageLanguage=localStorage.getItem('ornivaise-language')==='en'?'en':'ru'}catch(e){}
 setRunnerPageLanguage('ru');openRunner();
+// Cache only the public game shell, never cloud requests or player data.
+if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol==='https:'){
+ navigator.serviceWorker.register('./signal-runner-offline-sw.js',{scope:'./signal-runner.html'}).then(()=>navigator.serviceWorker.ready).then(()=>{
+   const node=document.getElementById('runnerOfflineCacheStatus');
+   if(node)node.textContent='Игра сохранена для офлайн-запуска на этом устройстве. Музыка может требовать интернет.';
+ }).catch(()=>{
+   const node=document.getElementById('runnerOfflineCacheStatus');
+   if(node)node.textContent='Офлайн-забег работает в открытой вкладке. Автономная перезагрузка пока недоступна.';
+ });
+}
 </script>
 </body></html>
