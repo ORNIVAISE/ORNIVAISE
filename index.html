@@ -621,6 +621,24 @@ html{scroll-padding-top:80px}
 <link rel="stylesheet" href="player-scrubbers.css">
 <link rel="stylesheet" href="site-display.css">
 <link rel="stylesheet" href="hero-original.css?v=1">
+<style id="hero-motion-restored">
+/* Restore the original hero motion without changing the artwork or layout. */
+#heroScene{--track-accent:226,232,238}
+body:not(.audio-is-playing) #heroScene,body.view-still #heroScene,body.view-reading #heroScene{--audio-energy:0!important;--audio-bass:0!important;--audio-high:0!important}
+@keyframes ornHeroBreathRestored{from{scale:1.018}to{scale:1.045}}
+@keyframes ornHeroMobileBreathRestored{from{scale:1.008}to{scale:1.025}}
+@keyframes ornHeroDustRestored{0%{transform:translate3d(calc(var(--dx,50px)*-.35),85px,0) scale(var(--scale,.8));opacity:0}8%,82%{opacity:clamp(.12,calc(var(--op,.22)*1.6),.58)}100%{transform:translate3d(var(--dx,70px),-165px,0) scale(calc(var(--scale,.8)*1.18));opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.view-still):not(.view-reading) #heroScene>.hero-bg{transform:translate3d(var(--mx,0px),var(--my,0px),0)!important;animation:ornHeroBreathRestored 16s ease-in-out infinite alternate!important;transform-origin:center;}
+ body:not(.view-still):not(.view-reading) #heroScene .hero-particles i{animation-name:ornHeroDustRestored!important;}
+ body:not(.view-still):not(.view-reading) #heroScene::after{animation:heroLightSweep 14s ease-in-out infinite!important;}
+ @media(max-width:900px){body:not(.view-still):not(.view-reading) #heroScene>.hero-bg{transform:none!important;animation:ornHeroMobileBreathRestored 28s ease-in-out infinite alternate!important;}body:not(.view-still):not(.view-reading) #heroScene .hero-particles i:nth-child(n){display:block;}}
+ body:not(.view-still):not(.view-reading) #heroScene.hero-offscreen>.hero-bg,body:not(.view-still):not(.view-reading) #heroScene.hero-offscreen .hero-particles i,body:not(.view-still):not(.view-reading) #heroScene.hero-offscreen::after{animation-play-state:paused!important;}
+}
+body.view-still #heroScene>.hero-bg,body.view-reading #heroScene>.hero-bg{animation:none!important;scale:none!important;transform:none!important}
+body.view-still #heroScene::after,body.view-reading #heroScene::after,body.view-reading #heroScene::before{display:none!important;}
+@media(prefers-reduced-motion:reduce){#heroScene{--audio-energy:0!important;--audio-bass:0!important;--audio-high:0!important}#heroScene>.hero-bg{animation:none!important;scale:none!important;transform:none!important}}
+</style>
 </head>
 <body class="home-page signal-players" data-track-theme="signal001">
 <a class="skip-content" href="#mainContent">Перейти к содержимому</a>
